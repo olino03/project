@@ -1,5 +1,9 @@
 import json
+import csv
+import json
+
 from collections import deque
+from datetime import datetime
 from spade.agent import Agent
 from spade.behaviour import CyclicBehaviour
 from spade.message import Message
@@ -59,6 +63,10 @@ class BaseTraderAgent(Agent):
             "vega": vega
         })
         print(f"[{self.name.upper()}] ORDER EXECUTED -> {side.upper()} {qty}x Strike {strike} {option_type} @ ${premium:.2f}")
+        
+        with open("trading_log.csv", mode="a", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow([datetime.now().isoformat(), self.name, f"{side.upper()} {option_type}", strike, premium, self.current_spot, self.calculate_portfolio_value()])
         return True
 
     def execute_underlying_hedge(self, targeted_shares: float):

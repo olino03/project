@@ -3,6 +3,7 @@ import json
 import random
 import math
 from spade.agent import Agent
+from spade.message import Message
 from spade.behaviour import PeriodicBehaviour
 from config import SIMULATION_TICK_RATE, RISK_FREE_RATE, AGENT_JIDS
 from utils.math_eng import calculate_black_scholes

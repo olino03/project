@@ -13,14 +13,14 @@ async def main():
     
     stat_arb = StatisticalArbitrageAgent(AGENT_JIDS["STAT_ARB"], XMPP_PASSWORD)
 
-    await vol_arb.start(auto_register=True)
-    await gamma_scalp.start(auto_register=True)
-    await stat_arb.start(auto_register=True)
+    await vol_arb.start(auto_register=False)
+    await gamma_scalp.start(auto_register=False)
+    await stat_arb.start(auto_register=False)
     
     await asyncio.sleep(1.5)
 
-    await ticker.start(auto_register=True)
-    await roundup.start(auto_register=True)
+    await ticker.start(auto_register=False)
+    await roundup.start(auto_register=False)
 
     try:
         while True:
