@@ -45,7 +45,7 @@ class TickerAgent(Agent):
                 "chain": option_chain
             }
 
-            for target_key in ["VOL_ARB", "GAMMA_SCALPER", "STAT_ARB"]:
+            for target_key in ["VOL_ARB", "GAMMA_SCALPER", "STAT_ARB", "TREND_FOLLOWER", "MEAN_REVERSION"]:
                 msg = Message(to=AGENT_JIDS[target_key], body=json.dumps(broadcast_packet))
                 msg.set_metadata("performative", "inform")
                 await self.send(msg)
@@ -74,7 +74,7 @@ class RoundupAgent(Agent):
                 "macro_correlation": round(random.uniform(0.4, 0.85), 2)
             }
 
-            for target_key in ["VOL_ARB", "GAMMA_SCALPER", "STAT_ARB"]:
+            for target_key in ["VOL_ARB", "GAMMA_SCALPER", "STAT_ARB", "TREND_FOLLOWER", "MEAN_REVERSION"]:
                 msg = Message(to=AGENT_JIDS[target_key], body=json.dumps(broadcast_packet))
                 msg.set_metadata("performative", "inform")
                 await self.send(msg)
