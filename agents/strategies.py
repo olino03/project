@@ -90,3 +90,51 @@ class StatisticalArbitrageAgent(BaseTraderAgent):
                 self.execute_option_order("PUT", "SHORT", lower_leg["strike"], lower_leg["expiry"], 5, lower_leg["put"]["premium"], lower_leg["put"]["delta"], lower_leg["put"]["vega"])
 
         print(f"[STAT ARB BOOK] MTM Liquidation Value: ${self.calculate_portfolio_value():.2f}")
+        
+class TrendFollowingAgent(BaseTraderAgent):
+    async def process_market_tick(self, option_chain):
+        if len(self.spot_history) < 20:
+            return
+
+        prices = list(self.spot_history)
+        short_ema = statistics.mean(prices[-5:])
+        long_ema = statistics.mean(prices[-20:])
+
+        if len(self.portfolio_positions) >= 5:
+            return
+
+        if short_ema > (long_ema * 1.005):
+            atm_node = min(option_chain, key=lambda x: abs(x["strike"] - self.current_spot))
+            print(f"[TREND] Strong Uptrend Detected. Buying Calls.")
+            self.execute_option_order("CALL", "LONG", atm_node["strike"], atm_node["expiry"], 8, atm_node["call"]["premium"], atm_node["call"]["delta"], atm_node["call"]["vega"])
+            
+        elif short_ema < (long_ema * 0.995):
+            atm_node = min(option_chain, key=lambda x: abs(x["strike"] - self.current_spot))
+            print(f"[TREND] Strong Downtrend Detected. Buying Puts.")
+            self.execute_option_order("PUT", "LONG", atm_node["strike"], atm_node["expiry"], 8, atm_node["put"]["premium"], atm_node["put"]["delta"], atm_node["put"]["vega"])
+
+
+class MeanReversionAgent(BaseTraderAgent):
+    async def process_market_tick(self, option_chain):
+        if len(self.spot_history) < 20:
+            return
+
+        prices = list(self.spot_history)[-20:]
+        mean_price = statistics.mean(prices)
+        stdev = statistics.stdev(prices) if len(prices) > 1 else 1.0
+
+        upper_band = mean_price + (2 * stdev)
+        lower_band = mean_price - (2 * stdev)
+
+        if len(self.portfolio_positions) >= 3:
+            return
+
+        if self.current_spot > upper_band:
+            atm_node = min(option_chain, key=lambda x: abs(x["strike"] - self.current_spot))
+            print(f"[MEAN REV] Price (${self.current_spot:.2f}) pierced Upper Band. Fading the rally.")
+            self.execute_option_order("PUT", "LONG", atm_node["strike"], atm_node["expiry"], 10, atm_node["put"]["premium"], atm_node["put"]["delta"], atm_node["put"]["vega"])
+            
+        elif self.current_spot < lower_band:
+            atm_node = min(option_chain, key=lambda x: abs(x["strike"] - self.current_spot))
+            print(f"[MEAN REV] Price (${self.current_spot:.2f}) pierced Lower Band. Fading the dip.")
+            self.execute_option_order("CALL", "LONG", atm_node["strike"], atm_node["expiry"], 10, atm_node["call"]["premium"], atm_node["call"]["delta"], atm_node["call"]["vega"])

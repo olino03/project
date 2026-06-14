@@ -1,4 +1,4 @@
-import json
+import os
 import csv
 import json
 
@@ -34,6 +34,33 @@ class BaseTraderAgent(Agent):
                     self.agent.spot_history.append(payload["spot"])
                     self.agent.iv_history.append(payload["chain_iv"])
                     await self.agent.process_market_tick(payload["chain"])
+                    
+                    try:
+                        os.makedirs("states", exist_ok=True)
+                        
+                        with open("states/trading_log.csv", mode="a", newline="") as file:
+                            writer = csv.writer(file)
+                            writer.writerow([
+                                datetime.now().isoformat(), 
+                                self.agent.name, 
+                                "HEARTBEAT", 
+                                0, 0, 
+                                self.agent.current_spot, 
+                                self.agent.calculate_portfolio_value()
+                            ])
+                        
+                        state = {
+                            "cash": round(self.agent.cash, 2),
+                            "equity": round(self.agent.calculate_portfolio_value(), 2),
+                            "shares_held": round(self.agent.underlying_shares, 2),
+                            "positions": self.agent.portfolio_positions
+                        }
+                        
+                        with open(f"states/{self.agent.name}_state.json", "w") as f:
+                            json.dump(state, f)
+                            
+                    except Exception:
+                        pass
 
                 elif msg_type == "REGIME_ROUNDUP":
                     self.agent.current_market_regime = payload["regime"]
@@ -64,7 +91,8 @@ class BaseTraderAgent(Agent):
         })
         print(f"[{self.name.upper()}] ORDER EXECUTED -> {side.upper()} {qty}x Strike {strike} {option_type} @ ${premium:.2f}")
         
-        with open("trading_log.csv", mode="a", newline="") as file:
+        os.makedirs("states", exist_ok=True)
+        with open("states/trading_log.csv", mode="a", newline="") as file:
             writer = csv.writer(file)
             writer.writerow([datetime.now().isoformat(), self.name, f"{side.upper()} {option_type}", strike, premium, self.current_spot, self.calculate_portfolio_value()])
         return True

@@ -5,7 +5,9 @@ AGENT_JIDS = {
     "ROUNDUP": "roundup@localhost",
     "VOL_ARB": "vol_arb@localhost",
     "GAMMA_SCALPER": "gamma_scalper@localhost",
-    "STAT_ARB": "stat_arb@localhost"
+    "STAT_ARB": "stat_arb@localhost",
+    "TREND_FOLLOWER": "trend_follower@localhost",
+    "MEAN_REVERSION": "mean_reversion@localhost"
 }
 
 SIMULATION_TICK_RATE = 1.0 
