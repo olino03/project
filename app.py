@@ -95,7 +95,7 @@ try:
                 
                 with cols[idx]:
                     st.markdown(f"### {agent_name.replace('ticker@localhost', '').upper()}")
-                    st.markdown(f":green[Net Liq: \${state['equity']:,.2f}  Cash: ${state['cash']:,.2f}]")
+                    st.markdown(f":green[Net Liq: ${state['equity']:,.2f}  Cash: ${state['cash']:,.2f}]")
                     st.write(f"Delta Hedge (Shares): {state['shares_held']}")
                     
                     if state['positions']:
